@@ -10,3 +10,28 @@ export const randomString = (t = 21) =>
 
 export const noop = () => {
 };
+
+export const retryWithBackOff = async function(fn, {
+  retries = 5,
+  initialDelay = 500,
+  factor = 2,
+  maxDelay = 10000
+} = {}) {
+  let attempt = 0;
+  let delay = initialDelay;
+
+  while (true) {
+    try {
+      return await fn();
+    } catch (error) {
+      attempt++;
+
+      if (attempt > retries) {
+        throw error;
+      }
+
+      await sleep(delay);
+      delay = Math.min(delay * factor, maxDelay);
+    }
+  }
+}
